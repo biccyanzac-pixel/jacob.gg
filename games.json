@@ -11,7 +11,8 @@
     { "id": "stratle",   "name": "Stratle",   "path": "/stratle/",   "repo": "biccyanzac-pixel/stratle" },
     { "id": "describle", "name": "Describle", "path": "/describle/", "repo": "biccyanzac-pixel/describle" },
     { "id": "lettrle",   "name": "Lettrle",   "path": "/lettrle/",   "repo": "biccyanzac-pixel/lettrle" },
-    { "id": "groupyle",  "name": "Groupyle",  "path": "/groupyle/",  "repo": "biccyanzac-pixel/groupyle" }
+    { "id": "groupyle",  "name": "Groupyle",  "path": "/groupyle/",  "repo": "biccyanzac-pixel/groupyle" },
+    { "id": "drivle",    "name": "Drivle",    "path": "/drivle/",    "repo": "biccyanzac-pixel/drivle" }
   ],
   "inDevelopment": []
 }
