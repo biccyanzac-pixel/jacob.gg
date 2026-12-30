@@ -27,6 +27,7 @@
       --desc-a: #8ee6c8;   --desc-b: #3346c9;
       --lett-a: #fde68a;   --lett-b: #157a4a;
       --grpy-a: #e4d6ff;   --grpy-b: #5a3fb4;
+      --drive-a: #bfe3c4;  --drive-b: #2f7d5b;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
@@ -109,6 +110,7 @@
     .desc .art   { background: linear-gradient(160deg, var(--desc-a), var(--desc-b)); }
     .lett .art   { background: linear-gradient(200deg, var(--lett-a), var(--lett-b)); }
     .grpy .art   { background: linear-gradient(160deg, var(--grpy-a), var(--grpy-b)); }
+    .drive .art  { background: linear-gradient(200deg, var(--drive-a), var(--drive-b)); }
     .body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .body h2 { margin: 0; font: 700 1.5rem/1.2 Georgia, "Times New Roman", serif; }
     .body p { margin: 0; color: var(--muted); }
@@ -357,6 +359,28 @@
         <div class="body">
           <h2>Groupyle</h2>
           <p>Sixteen words, four hidden groups of four. Four mistakes allowed. Obvious groups on Monday, sneaky look-alikes by Saturday, five groups on Sunday.</p>
+        </div>
+      </a>
+      <a class="card drive" data-game="drivle" href="/drivle/">
+        <span class="art" aria-hidden="true">
+          <svg viewBox="0 0 320 200">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-10 150 C 60 140, 90 60, 160 80 S 250 40, 330 30" stroke="#ffffff" stroke-width="22" opacity=".9"/>
+              <path d="M40 -10 C 70 60, 120 120, 130 210" stroke="#ffffff" stroke-width="12" opacity=".6"/>
+              <path d="M230 210 C 220 150, 250 110, 300 90" stroke="#ffffff" stroke-width="12" opacity=".6"/>
+              <path d="M-10 150 C 60 140, 90 60, 160 80" stroke="#3b7cf0" stroke-width="7"/>
+            </g>
+            <path d="M262 20 c-13 0 -22 10 -22 22 c0 17 22 40 22 40 s22 -23 22 -40 c0 -12 -9 -22 -22 -22z" fill="#e8453c"/>
+            <circle cx="262" cy="42" r="8" fill="#fff"/>
+            <g transform="translate(160 80) rotate(70)">
+              <rect x="-11" y="-18" width="22" height="36" rx="8" fill="#e8453c" stroke="#7a1410" stroke-width="2"/>
+              <rect x="-7" y="-10" width="14" height="8" rx="2" fill="#1c2a3a"/>
+            </g>
+          </svg>
+        </span>
+        <div class="body">
+          <h2>Drivle</h2>
+          <p>Race out of a real city on a real map. Drag to drive, but stay on the road or spin out. Short hops on Monday, longer runs by Saturday, main roads only on Sunday.</p>
         </div>
       </a>
     </div>

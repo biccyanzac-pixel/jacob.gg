@@ -114,10 +114,32 @@ plays the same round, and ties share a place. The daily leaderboard still breaks
 
 Fallback selectors: `#done` and a hidden `<span id="room-score">` with the same score.
 
+## Example: Drivle
+
+Drivle sends how far along the player is and their spin-outs. It **never** sends a position or the route.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `p` | number, 0–0.99 | 1 − straight-line distance left ÷ straight-line distance at the start (1 at the finish). |
+| `spins` | integer | Spin-outs so far. |
+
+It posts `progress` at GO and about once a second while driving, and `finish` at the finish or when the player gives up
+(and `finish` with `already: true` when a finished race is loaded). The room `score` is **1000 minus 2 a second** of
+race time (at least 1), or **0 for giving up**, so faster is more. Drivle is the first game with `random: 'seed'` in
+`GAMES`: a **Random** round opens `?seed=<the room's seed>`, so everyone races the same random city, as practice that
+never reaches the daily leaderboard.
+
+```js
+{ jgg: 'room', type: 'finish', game: 'drivle', day: '2026-12-30', spins: 2, p: 1, score: 893, solved: true, ms: 53400, already: false }
+```
+
+Fallback selectors: `#done` and a hidden `<span id="room-score">` with the same score.
+
 ## Adding a game to Play together
 
 1. Add it to `GAMES` in `play/index.html`: `id`, `name`, `em` (an emoji), `min` (default round length in minutes),
-   `archive` (the query parameter for an archive day, `'day'` or `'date'`, or leave it out for today only), and the
+   `archive` (the query parameter for an archive day, `'day'` or `'date'`, or leave it out for today only),
+   `random` (the query parameter that takes the room's random seed, if the game can play a seeded random puzzle), and the
    `done` and `score` selectors. For a word game that posts `rows`, also set `rows` (the most guesses, e.g. 6): it
    turns on the live grids, and posting `length` with `progress` sets their width.
 2. Optionally post `progress` and `finish` as above. Test it inside an iframe on the same origin (Lettrle's

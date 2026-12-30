@@ -139,7 +139,7 @@
         <h2 style="margin:0">Pick the next game</h2>
         <div class="games" id="games"></div>
         <div class="row">
-          <div class="seg" id="mode"><button data-m="daily" aria-pressed="true">Today's</button><button data-m="archive" aria-pressed="false">Archive day</button></div>
+          <div class="seg" id="mode"><button data-m="daily" aria-pressed="true">Today's</button><button data-m="archive" aria-pressed="false">Archive day</button><button data-m="random" aria-pressed="false">Random</button></div>
           <input type="date" id="date" hidden aria-label="Archive day">
         </div>
         <p class="muted" id="mode-note" style="margin:0;font-size:.85rem"></p>
@@ -200,6 +200,9 @@
       { id: 'lettrle', name: 'Lettrle', em: '🟩', min: 4, archive: 'day', done: '#done', score: '#room-score', rows: 6 },
       // Groupyle posts groups found and mistakes, never words (docs/room-contract.md); #room-score is groups found + mistakes left if solved
       { id: 'groupyle', name: 'Groupyle', em: '🟪', min: 5, archive: 'day', done: '#done', score: '#room-score' },
+      // Drivle posts how far along and the time, never the route; #room-score is 1000 - 2 a second (0 for giving up).
+      // random: 'seed' = a Random round plays the same random city for everyone (?seed=<the room's seed>), off the leaderboard
+      { id: 'drivle', name: 'Drivle', em: '🚗', min: 5, archive: 'day', random: 'seed', done: '#done', score: '#room-score' },
     ];
     const $ = (id) => document.getElementById(id);
     const M = () => window.JGG?.motion;
@@ -326,13 +329,19 @@
     function renderPicker() {
       $('games').innerHTML = GAMES.map((g) => `<button class="game" data-g="${g.id}" aria-pressed="${pick.game === g.id}"><span class="em">${g.em}</span>${g.name}</button>`).join('');
       const g = GAMES.find((x) => x.id === pick.game);
-      const canArchive = !!g?.archive;
+      const canArchive = !!g?.archive, canRandom = !!g?.random;
       if (!canArchive && pick.mode === 'archive') pick.mode = 'daily';
-      for (const b of $('mode').children) { b.setAttribute('aria-pressed', String(b.dataset.m === pick.mode)); if (b.dataset.m === 'archive') b.disabled = g ? !canArchive : false; }
+      if (!canRandom && pick.mode === 'random') pick.mode = 'daily';
+      for (const b of $('mode').children) {
+        b.setAttribute('aria-pressed', String(b.dataset.m === pick.mode));
+        if (b.dataset.m === 'archive') b.disabled = g ? !canArchive : false;
+        if (b.dataset.m === 'random') { b.disabled = g ? !canRandom : true; b.hidden = !GAMES.some((x) => x.random); }
+      }
       $('date').hidden = pick.mode !== 'archive';
       const y = new Date(new Date(today()).getTime() - 864e5).toISOString().slice(0, 10);
       $('date').max = y; if (!$('date').value) $('date').value = y;
-      $('mode-note').textContent = g && !canArchive ? `${g.name} plays today's puzzle only here.` : '';
+      $('mode-note').textContent = g && !canArchive ? `${g.name} plays today's puzzle only here.`
+        : pick.mode === 'random' ? 'Everyone gets the same random one. Practice: it won\'t touch the daily leaderboard.' : '';
       if (!$('mins').options.length || $('mins').dataset.g !== pick.game) {
         const def = g?.min ?? 5;
         $('mins').innerHTML = [2, 3, 4, 5, 6, 8, 10, 15, 20].map((n) => `<option value="${n}" ${n === def ? 'selected' : ''}>${n} minutes</option>`).join('');
@@ -362,7 +371,7 @@
     // ---------- round ----------
     function countdown(m) {
       const g = GAMES.find((x) => x.id === m.round.game);
-      $('cd-game').textContent = `${g?.name ?? m.round.game} · ${m.round.mode === 'archive' ? m.round.date : 'today'}`;
+      $('cd-game').textContent = `${g?.name ?? m.round.game} · ${m.round.mode === 'archive' ? m.round.date : m.round.mode === 'random' ? 'random' : 'today'}`;
       $('countdown').hidden = false;
       let shown = null;
       const tick = () => {
@@ -375,14 +384,15 @@
     }
     function gameUrl(round) {
       const g = GAMES.find((x) => x.id === round.game);
-      const qs = round.mode === 'archive' && g?.archive ? `?${g.archive}=${round.date}` : '';
+      const qs = round.mode === 'archive' && g?.archive ? `?${g.archive}=${round.date}`
+        : round.mode === 'random' && g?.random && round.seed !== null && round.seed !== undefined ? `?${g.random}=${round.seed}` : '';
       return `${SITE}${round.game}/${qs}`;
     }
     function startPlay(round) {
       const g = GAMES.find((x) => x.id === round.game);
       playing = { round, g, frameLoadedAt: null, firstDoneAt: null, locked: false };
       $('frame').onload = () => { if (playing) playing.frameLoadedAt = now(); };
-      $('play-title').textContent = `${g?.em ?? ''} ${g?.name ?? round.game}${round.mode === 'archive' ? ' · ' + round.date : ''}`;
+      $('play-title').textContent = `${g?.em ?? ''} ${g?.name ?? round.game}${round.mode === 'archive' ? ' · ' + round.date : round.mode === 'random' ? ' · random' : ''}`;
       $('force').hidden = !isHost();
       $('play-wait').hidden = true;
       $('frame').src = gameUrl(round);
@@ -484,7 +494,7 @@
       lastReveal = m;
       stopPlay(); $('countdown').hidden = true;
       const g = GAMES.find((x) => x.id === m.round.game);
-      $('rv-eyebrow').textContent = `Round ${m.round.no} · ${g?.name ?? m.round.game}${m.round.mode === 'archive' ? ' · ' + m.round.date : ''}`;
+      $('rv-eyebrow').textContent = `Round ${m.round.no} · ${g?.name ?? m.round.game}${m.round.mode === 'archive' ? ' · ' + m.round.date : m.round.mode === 'random' ? ' · random' : ''}`;
       $('rv-title').textContent = m.results.length ? `${m.results[0].nickname} wins the round` : 'Nobody finished in time';
       $('rv-results').innerHTML = m.results.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="pname" dir="auto" title="${esc(r.nickname)}">${esc(r.nickname)}
         ${r.payload?.already ? '<span class="flag">already played</span>' : ''}${r.flags?.length ? `<span class="flag">${r.flags.join(', ')}</span>` : ''}${grid(r.payload?.rows)}</span>

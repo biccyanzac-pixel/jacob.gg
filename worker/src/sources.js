@@ -22,4 +22,5 @@ export const SOURCES = {
   describle:   { binding: 'DB_DESCRIBLE', sql: q('totals', 'last_at') },   // one row per player per day, made at the first attempt
   lettrle:     { binding: 'DB_WORDS',     sql: q('lettrle_games', 'started_at') }, // shared words-leaderboard D1; one row per player per day, made at the start
   groupyle:    { binding: 'DB_WORDS',     sql: q('groupyle_games', 'started_at') }, // shared words-leaderboard D1; one row per player per day, made at the start
+  drivle:      { binding: 'DB_WORDS',     sql: q('drivle_games', 'started_at') },   // shared words-leaderboard D1; one row per player per day, made at GO
 };

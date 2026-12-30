@@ -43,6 +43,9 @@
     {
       "name": "Groupyle",
       "path": "../groupyle"
+    },
+    {
+      "path": "../drivle"
     }
   ],
   "settings": {

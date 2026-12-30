@@ -26,6 +26,7 @@ const ROOTS = {
   describle: path.join(GAMES, 'describle', 'site'),
   lettrle: path.join(GAMES, 'lettrle', 'site'),
   groupyle: path.join(GAMES, 'groupyle', 'site'),
+  drivle: path.join(GAMES, 'drivle', 'site'),
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
